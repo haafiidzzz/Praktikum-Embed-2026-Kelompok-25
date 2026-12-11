@@ -9,7 +9,7 @@ Laporan Akhir Praktikum Sistem Tertanam (*Embedded Systems*) — Implementasi, P
 ## 1. Judul & Identitas Kelompok
 
 - **Judul Proyek**: *Self-Balancing Robot* (Robot Penyeimbang Mandiri Dua Roda Berbasis ESP32-S3)
-- **Nomor Kelompok**: `[Isi Nomor Kelompok]`
+- **Nomor Kelompok**: `25`
 - **Mata Kuliah**: Praktikum Sistem Tertanam (*Embedded Systems*)
 
 | No. | Nama | NRP |
