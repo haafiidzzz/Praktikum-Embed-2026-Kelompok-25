@@ -1,0 +1,7 @@
+menu "Robot hotspot"
+config ROBOT_AP_PASSWORD
+    string "WPA2 password (8-63 characters)"
+    default ""
+    help
+        Configure a private password locally before flashing. Empty disables the hotspot.
+endmenu

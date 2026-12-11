@@ -1,0 +1,196 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Panel Robot</title>
+<style>
+*{box-sizing:border-box;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+body{margin:0;background:#0e1620;color:#eef4ff;font:14px system-ui,sans-serif;overscroll-behavior:none}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:#162231;border-bottom:1px solid #293c54;flex-wrap:wrap}
+.topbar h1{margin:0;font-size:16px}
+#status{font-size:13px;color:#9fd3ff;font-weight:600}
+.pad{display:grid;grid-template-columns:150px 1fr 220px;gap:12px;padding:12px;max-width:980px;margin:0 auto;align-items:stretch}
+@media(max-width:680px){.pad{grid-template-columns:110px 1fr 160px;gap:8px;padding:8px}}
+.card{background:#182536;border:1px solid #2a3e57;border-radius:14px;padding:10px;display:flex;flex-direction:column;justify-content:center}
+.drive-col{display:flex;flex-direction:column;gap:10px;height:100%}
+.turn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:100%}
+.joy{flex:1;min-height:76px;font-size:18px;font-weight:700;border-radius:14px;border:2px solid #4d739e;background:#233d5c;color:#fff;touch-action:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.joy.on,.joy:active{background:#2d78c2;border-color:#7ec4ff}
+.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:8px}
+button,input{font:inherit;padding:8px 10px;border-radius:9px;border:1px solid #5a708a}
+button{background:#284466;color:#fff;touch-action:none;cursor:pointer}
+button:active{background:#3e6999}
+#arm{background:#1d6b43;border-color:#34a068}#stop{background:#9f2636;border-color:#cf4254}#clear{background:#8a5a19}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.sliders label{font-size:12px;color:#b4cbe4;display:flex;flex-direction:column;gap:2px}
+input[type=range]{padding:0;width:100%;accent-color:#38bdf8}
+.tel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;font-family:ui-monospace,monospace;font-size:12px;margin-top:8px}
+.tel div{background:#0e1620;padding:5px 6px;border-radius:7px}
+.tel span{display:block;font-size:10px;color:#8aa2bf}
+details{max-width:980px;margin:0 auto 14px;padding:0 12px}
+summary{background:#182536;border:1px solid #2a3e57;border-radius:10px;padding:9px 12px;cursor:pointer;font-weight:600}
+.adv{background:#182536;border:1px solid #2a3e57;border-radius:12px;padding:12px;margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:720px){.adv{grid-template-columns:1fr}}
+.fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.fgrid label{font-size:11px;color:#b4cbe4;display:flex;flex-direction:column;gap:2px}
+.fgrid input{width:100%;background:#0e1620;color:#eef4ff;padding:6px;-webkit-user-select:text;user-select:text}
+pre{background:#0e1620;padding:8px;border-radius:8px;font-size:11px;max-height:120px;overflow:auto;margin:6px 0 0;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
+</style>
+<div class="topbar">
+  <h1>Self-Balancing Robot — Gamepad Horizontal</h1>
+  <span id="status" role="status">Menghubungkan…</span>
+</div>
+<div class="pad">
+  <!-- JEMPOL KIRI: MAJU / MUNDUR -->
+  <div class="card">
+    <div class="drive-col">
+      <button class="joy" data-axis="d" data-val="1">↑<br>Maju</button>
+      <button class="joy" data-axis="d" data-val="-1">↓<br>Mundur</button>
+    </div>
+  </div>
+  <!-- PANEL TENGAH: KONTROL, SPEED & TELEMETRI -->
+  <div class="card">
+    <div class="actions">
+      <button id="arm">Aktifkan</button>
+      <button id="stop">Matikan Motor</button>
+      <button id="sethome">Set Titik Awal</button>
+      <button id="clear" hidden>Reset Fault</button>
+    </div>
+    <div class="sliders">
+      <label><span>Kecepatan Jalan: <b id="v_dspd">550</b> pps</span><input id="r_dspd" type="range" min="150" max="850" step="25" value="550"></label>
+      <label><span>Kecepatan Putar: <b id="v_tspd">360</b> pps</span><input id="r_tspd" type="range" min="120" max="600" step="20" value="360"></label>
+    </div>
+    <div class="tel">
+      <div><span>Sudut / Err</span><b id="t_pitch">-</b></div>
+      <div><span>Gyro</span><b id="t_gy">-</b></div>
+      <div><span>Pos Err</span><b id="t_pos">-</b></div>
+      <div><span>Speed/Trm</span><b id="t_spd">-</b></div>
+      <div><span>PWM M1/M2</span><b id="t_pwm">-</b></div>
+      <div><span>PPS M1/M2</span><b id="t_pps">-</b></div>
+      <div><span>Gerak</span><b id="t_mv">0 / 0</b></div>
+      <div><span>Uptime/Rst</span><b id="t_up">-</b></div>
+    </div>
+    <output id="message" style="font-size:12px;color:#7de0a8;margin-top:6px;text-align:center"></output>
+  </div>
+  <!-- JEMPOL KANAN: KIRI / KANAN (MULTI-TOUCH BERSAMAAN DENGAN MAJU/MUNDUR) -->
+  <div class="card">
+    <div class="turn-row">
+      <button class="joy" data-axis="t" data-val="-1">↶<br>Kiri</button>
+      <button class="joy" data-axis="t" data-val="1">↷<br>Kanan</button>
+    </div>
+  </div>
+</div>
+<details>
+  <summary>Tuning Parameter &amp; Rekam Log</summary>
+  <div class="adv">
+    <form id="pid">
+      <div class="fgrid">
+        <label>Kp<input required type="number" step="any"></label>
+        <label>Ki<input required type="number" step="any"></label>
+        <label>Kd<input required type="number" step="any"></label>
+        <label>Upright (°)<input required type="number" step="any"></label>
+        <label>Trim Gain<input required type="number" step="any"></label>
+        <label>Min PWM<input required type="number" step="any"></label>
+        <label>Pos Kp<input required type="number" step="any"></label>
+        <label>Pos Ki<input required type="number" step="any"></label>
+      </div>
+      <div style="margin-top:8px"><button>Terapkan Parameter (Matikan motor dulu)</button></div>
+    </form>
+    <div>
+      <button type="button" id="rec">Mulai Rekam Log</button> <button type="button" id="copy">Salin Log</button>
+      <pre id="log">Klik "Mulai Rekam Log" untuk merekam telemetri.</pre>
+    </div>
+  </div>
+</details>
+<script>
+const $=id=>document.getElementById(id), fields=[...$('pid').querySelectorAll('input')];
+let enabled=false,busy=false,starting=false,recording=false,logs=[],spdInit=false;
+const ptrs=new Map(), keys=new Set();
+function getMove(){
+  let d=0,t=0;
+  for(const v of ptrs.values()){if(v.a==='d')d=v.v;if(v.a==='t')t=v.v;}
+  if(keys.has('KeyW')||keys.has('ArrowUp'))d=1;
+  if(keys.has('KeyS')||keys.has('ArrowDown'))d=-1;
+  if(keys.has('KeyA')||keys.has('ArrowLeft'))t=-1;
+  if(keys.has('KeyD')||keys.has('ArrowRight'))t=1;
+  return [d,t];
+}
+function syncBtnUI(){
+  const [d,t]=getMove();
+  $('t_mv').textContent=`${d} / ${t}`;
+  document.querySelectorAll('.joy').forEach(b=>{
+    const on=(b.dataset.axis==='d'&&+b.dataset.val===d)||(b.dataset.axis==='t'&&+b.dataset.val===t);
+    b.classList.toggle('on',on);
+  });
+}
+async function send(cmd){
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),900);
+  try{
+    const r=await fetch('/command',{method:'POST',headers:{'X-Robot':'1'},body:cmd,signal:ac.signal});
+    if(!r.ok)throw Error(await r.text());
+  }finally{clearTimeout(tm);}
+}
+function releaseMove(){ptrs.clear();keys.clear();syncBtnUI();}
+function stop(){enabled=false;releaseMove();send('stop').catch(()=>{});}
+function pushSpeed(){const d=$('r_dspd').value,t=$('r_tspd').value;$('v_dspd').textContent=d;$('v_tspd').textContent=t;send(`speed ${d} ${t}`).catch(()=>{});}
+$('r_dspd').oninput=pushSpeed;$('r_tspd').oninput=pushSpeed;
+$('stop').onclick=stop;
+$('clear').onclick=async()=>{try{await send('clear');$('message').textContent='Fault direset.';}catch(e){$('message').textContent=e.message;}};
+$('sethome').onclick=async()=>{try{await send('sethome');$('message').textContent='Titik awal diperbarui.';}catch(e){$('message').textContent=e.message;}};
+$('arm').onclick=async()=>{
+  if(starting||enabled)return;starting=true;
+  try{await send('arm');enabled=true;$('message').textContent='Balance aktif (aman walau Wi-Fi jeda).';}
+  catch(e){$('message').textContent=e.message;}
+  finally{starting=false;}
+};
+// Kirim perintah gerak hanya saat tombol ditekan (plus 1x 'move 0 0' saat dilepas)
+// sehingga tidak membanjiri Wi-Fi saat diam & tidak bentrok antar perangkat!
+let sentIdle=true;
+async function pushMove(force=false){
+  if(!enabled||(busy&&!force))return;
+  const [d,t]=getMove();
+  if(d===0&&t===0&&sentIdle&&!force)return;
+  busy=true;
+  try{await send(`move ${d} ${t}`);sentIdle=(d===0&&t===0);}catch{}
+  finally{busy=false;}
+}
+setInterval(()=>pushMove(false),100);
+for(const b of document.querySelectorAll('.joy')){
+  b.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    try{b.setPointerCapture(e.pointerId);}catch{}
+    ptrs.set(e.pointerId,{a:b.dataset.axis,v:+b.dataset.val});
+    syncBtnUI();
+    pushMove(true);
+  });
+  const rel=e=>{ptrs.delete(e.pointerId);syncBtnUI();pushMove(true);};
+  b.addEventListener('pointerup',rel);
+  b.addEventListener('pointercancel',rel);
+  b.addEventListener('lostpointercapture',rel);
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+}
+window.addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){if(!keys.has(e.code)){keys.add(e.code);syncBtnUI();pushMove(true);}}});
+window.addEventListener('keyup',e=>{if(keys.delete(e.code)){syncBtnUI();pushMove(true);}});
+// Saat pindah tab/blur: hanya lepas tombol gerak, JANGAN matikan motor balancing!
+window.addEventListener('blur',releaseMove);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseMove();});
+$('pid').onsubmit=async e=>{e.preventDefault();try{await send('tune '+fields.map(x=>x.value).join(' '));$('message').textContent='Parameter diterapkan.';}catch(e){$('message').textContent=e.message;}};
+$('rec').onclick=()=>{recording=!recording;$('rec').textContent=recording?'Stop Rekam':'Mulai Rekam Log';if(recording){logs=[];$('log').textContent='Merekam…';}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(logs.join('\n'));$('message').textContent='Log disalin.';}catch{$('message').textContent='Blok teks log secara manual.';}};
+async function poll(){
+  try{
+    const s=await(await fetch('/status',{cache:'no-store'})).json();
+    enabled=!!s.en;
+    $('status').textContent=`${s.pitch.toFixed(2)}° · ${s.fault?'FAULT (Reset)':s.armed?'BALANCE AKTIF':s.en?'Menunggu tegak':s.ready?'Siap':'IMU belum siap'}`;
+    $('clear').hidden=!s.fault;
+    $('t_pitch').textContent=`${s.pitch.toFixed(1)}/${s.err>=0?'+':''}${s.err.toFixed(1)}°`;
+    $('t_gy').textContent=(s.gy>=0?'+':'')+s.gy.toFixed(1);
+    $('t_pos').textContent=(s.pos_err>=0?'+':'')+s.pos_err.toFixed(1)+'cm';
+    $('t_spd').textContent=`${s.speed.toFixed(0)}/${s.trim.toFixed(2)}`;
+    $('t_pwm').textContent=`${s.pwm1.toFixed(2)}/${s.pwm2.toFixed(2)}`;
+    $('t_pps').textContent=`${s.pps1.toFixed(0)}/${s.pps2.toFixed(0)}`;
+    $('t_up').textContent=`${s.up}s r${s.rst}`;
+    if(recording){const row=`t=${s.up}s ang=${s.pitch.toFixed(2)} err=${s.err.toFixed(2)} gy=${s.gy.toFixed(1)} pos=${s.pos_err.toFixed(1)}cm pwm=${s.pwm1.toFixed(2)}/${s.pwm2.toFixed(2)} pps=${s.pps1.toFixed(0)}/${s.pps2.toFixed(0)} trm=${s.trim.toFixed(2)}`;logs.push(row);if(logs.length>50)logs.shift();$('log').textContent=logs.slice(-12).join('\n');}
+    if(fields[0].value==='')fields.forEach((x,i)=>x.value=[s.kp,s.ki,s.kd,s.upright,s.trim_gain,s.min_pwm,s.pos_kp,s.pos_ki][i]);
+    if(!spdInit&&s.drive_speed){spdInit=true;$('r_dspd').value=s.drive_speed;$('v_dspd').textContent=s.drive_speed;$('r_tspd').value=s.turn_speed;$('v_tspd').textContent=s.turn_speed;}
+  }catch{$('status').textContent='Wi-Fi jeda (robot tetap balance)';}
+  finally{setTimeout(poll,220);}
+}
+poll();
+</script></html>
