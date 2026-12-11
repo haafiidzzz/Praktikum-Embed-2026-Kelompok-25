@@ -1,5 +1,5 @@
 
-# Anggota Kelompok Calon Raja Dangdut
+# Laporan Final Project Praktikum Sistem Tertanam
 # Self-Balancing Robot Berbasis ESP32-S3 dengan Kendali Kaskade PD–Encoder dan Panel Kendali Nirkabel Multi-Touch
 
 Laporan Akhir Praktikum Sistem Tertanam (*Embedded Systems*) — Implementasi, Pemodelan Sim-to-Real, dan Pengujian Robot Dua Roda Penyeimbang Mandiri (*Two-Wheeled Self-Balancing Robot*).
